@@ -587,7 +587,8 @@ PAGE.leads = async () => {
 };
 
 PAGE.quality = async () => {
-  const [ev, events] = await Promise.all([api("/evals"), api("/events")]);
+  const [evRaw, events] = await Promise.all([api("/evals"), api("/events")]);
+  const ev = evRaw && evRaw.table ? evRaw : null;  // running/failed evals have no table yet
   const delta = (r) => { const d = r.metric === "violations" ? r.baseline - r.improved : r.improved - r.baseline;
     return `<span class="delta ${d > 0 ? "up" : d < 0 ? "down" : ""}">${d > 0 ? "+" : ""}${+d.toFixed(2)}</span>`; };
   const bar = (v, r) => r.metric === "violations" ? `<span class="num">${v}</span>` : `<span class="mini"><span class="track" style="width:90px"><b style="width:${r.metric.includes("%") ? v : v * 10}%"></b></span><span class="num">${v}</span></span>`;
@@ -599,6 +600,8 @@ PAGE.quality = async () => {
         ${ev.table.map((r) => `<tr><td>${esc(r.metric.replace("_", " "))}</td><td>${bar(r.baseline, r)}</td><td>${bar(r.improved, r)}</td><td class="r">${delta(r)}</td></tr>`).join("")}</tbody></table></div>
         <div class="panel-body divided"><details class="inline"><summary>Compare drafts side by side</summary>
           ${ev.rows.map((r) => `<div class="cmp"><div class="col"><h3>Baseline</h3>${esc(r.baseline_body)}</div><div class="col"><h3>After gate · ${r.revisions}× revised${r.blocked ? " · blocked" : ""}</h3>${esc(r.improved_body)}</div></div>`).join("")}</details></div>`
+      : evRaw && evRaw.status === "failed" ? emptyState("alert", "The last eval failed", evRaw.error || "Unknown error")
+      : evRaw && evRaw.status === "running" ? emptyState("sparkle", "Eval running", "Drafting and scoring posts. Refresh in a minute.")
       : emptyState("shield", "No eval yet", "Run one to see whether the critic and reviser loop improves voice, specificity and compliance for this client.")}</section>
     <section class="panel"><div class="panel-head"><div><h2>Audit log</h2><p>Every block, decision and publish, newest first</p></div></div>
       <div class="table-wrap"><table><thead><tr><th>When</th><th>Event</th><th>Detail</th></tr></thead><tbody>

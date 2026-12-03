@@ -9,6 +9,7 @@ module.exports = async (req, res) => {
   const url = new URL(req.url, "http://x");
   const path = url.searchParams.get("__path") || "";
   url.searchParams.delete("__path");
+  url.searchParams.delete("path");  // Vercel also appends the rewrite capture as ?path=
   const target = `${api}/api/${path}${url.searchParams.toString() ? "?" + url.searchParams : ""}`;
 
   const headers = {};
