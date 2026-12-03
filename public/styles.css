@@ -258,7 +258,7 @@ details.inline[open] summary { margin-bottom: 10px; }
 .mini .track { width: 64px; height: 6px; }
 
 /* ---------- tables ---------- */
-.table-wrap { overflow-x: auto; }
+.table-wrap { overflow-x: auto; position: relative; }  /* anchors .sr-only labels so they can't widen the page */
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th { text-align: left; font-size: 12px; font-weight: 550; color: var(--ink-3); padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; background: oklch(0.99 0.002 240); }
 td { padding: 12px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
@@ -477,7 +477,7 @@ td .clamp { min-width: 150px; max-width: 30ch; }
   .brand { padding: 4px 6px; }
   .ws { order: 3; width: 100%; margin: 0; }
   .nav-label, .side-foot .model { display: none; }
-  .nav { order: 4; flex-direction: row; overflow-x: auto; width: 100%; }
+  .nav { order: 4; flex-direction: row; overflow-x: auto; width: 100%; min-width: 0; flex: 1 1 100%; scrollbar-width: none; }
   .nav button { width: auto; flex: none; }
   .side-foot { order: 2; margin: 0 0 0 auto; border: 0; padding: 0; }
   .me .who { display: none; }
