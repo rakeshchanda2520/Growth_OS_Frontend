@@ -483,7 +483,8 @@ td .clamp { min-width: 150px; max-width: 30ch; }
   .me .who { display: none; }
   .topbar { padding: 0 16px; position: static; }
   .view { padding: 20px 16px 48px; }
-  .login { grid-template-columns: 1fr; }
+  .login { grid-template-columns: minmax(0, 1fr); }
+  .login-form { padding: 28px 16px; }
   .login-art { padding: 32px 24px; min-height: 260px; }
   .login-art h1 { font-size: 26px; }
   .week { grid-template-columns: repeat(2, minmax(0, 1fr)); }

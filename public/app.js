@@ -58,7 +58,7 @@ const ago = (t) => { const s = Date.now() / 1000 - t; return s < 60 ? "just now"
 const formData = (e) => { e.preventDefault(); return Object.fromEntries(new FormData(e.target)); };
 const lines = (s) => String(s || "").split(/\n/).map((x) => x.trim()).filter(Boolean);
 const list = (s) => String(s || "").split(/[,\n]/).map((x) => x.trim()).filter(Boolean);
-const founderView = () => S.auth.role === "founder" || S.asFounder;
+const founderView = () => !!S.auth && (S.auth.role === "founder" || S.asFounder);
 const scoreBar = (v) => v == null ? "" : `<span class="scorebar" title="Quality ${v}/10"><i><b style="width:${Math.max(4, v * 10)}%"></b></i><span class="num">${v}</span></span>`;
 const head = (title, sub, actions = "") => `<div class="page-head"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ""}</div>${actions ? `<div class="actions">${actions}</div>` : ""}</div>`;
 const emptyState = (icon, title, text, action = "") => `<div class="empty"><div class="em-icon">${I(icon)}</div><h2>${esc(title)}</h2><p>${esc(text)}</p>${action}</div>`;
@@ -124,11 +124,14 @@ async function loadContext() {
 
 async function render(opts = {}) {
   if (!S.auth) return renderLogin();
+  S.loading = true;
   try { await loadContext(); } catch (e) {
+    S.loading = false;
     if (/X-API-Key|admin key required/.test(e.message)) { toast("Your session expired. Please sign in again.", true); return logout(); }
     app.innerHTML = `<div class="login-form" style="min-height:100vh">${emptyState("alert", "Can't load Growth OS", e.message, `<button class="btn" onclick="A.reload()">Try again</button>`)}</div>`;
     return;
   }
+  if (!S.auth) { S.loading = false; return; }  // signed out while this render was loading
   const items = navItems();
   if (!items.some(([p]) => p === S.page)) S.page = items[0][0];
   if (S.auth.role === "agency" && !S.tenantId && !founderView() && S.page !== "settings") S.page = "clients";
@@ -136,7 +139,9 @@ async function render(opts = {}) {
   if (opts.skeleton) app.innerHTML = shell(skeleton());
   let body;
   try { body = await PAGE[S.page](); } catch (e) { body = emptyState("alert", "This page couldn't load", e.message, `<button class="btn" onclick="A.reload()">Try again</button>`); }
-  app.innerHTML = shell(S.flash + body);  // flash (e.g. a one-time key) stays until dismissed
+  if (!S.auth) { S.loading = false; return; }
+  app.innerHTML = shell(S.flash + body);
+  S.loading = false;  // flash (e.g. a one-time key) stays until dismissed
   S.animate = false;
   if (!opts.skeleton) window.scrollTo(0, y);
   const ed = document.querySelector("[data-autofocus]");
