@@ -1,0 +1,8 @@
+{
+  "name": "growth-os-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Growth OS founder portal + agency console (zero dependencies)",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
