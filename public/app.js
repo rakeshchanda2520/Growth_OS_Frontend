@@ -97,7 +97,7 @@ function toast(msg, err = false) {
 async function act(fn, ok) { // busy button + toast + quiet re-render
   const btn = document.activeElement && document.activeElement.tagName === "BUTTON" ? document.activeElement : null;
   if (btn) btn.disabled = true;
-  try { await fn(); if (ok) toast(ok); await render(); }
+  try { await fn(); await render(); if (ok) toast(ok); }  // confirm once the screen shows the result
   catch (e) { toast(e.message, true); if (btn) btn.disabled = false; }
 }
 
@@ -124,13 +124,16 @@ async function loadContext() {
 
 async function render(opts = {}) {
   if (!S.auth) return renderLogin();
+  const seq = S.seq = (S.seq || 0) + 1;  // only the newest render may touch the screen
   S.loading = true;
   try { await loadContext(); } catch (e) {
+    if (seq !== S.seq) return;
     S.loading = false;
     if (/X-API-Key|admin key required/.test(e.message)) { toast("Your session expired. Please sign in again.", true); return logout(); }
     app.innerHTML = `<div class="login-form" style="min-height:100vh">${emptyState("alert", "Can't load Growth OS", e.message, `<button class="btn" onclick="A.reload()">Try again</button>`)}</div>`;
     return;
   }
+  if (seq !== S.seq) return;  // a newer render started meanwhile
   if (!S.auth) { S.loading = false; return; }  // signed out while this render was loading
   const items = navItems();
   if (!items.some(([p]) => p === S.page)) S.page = items[0][0];
@@ -139,6 +142,7 @@ async function render(opts = {}) {
   if (opts.skeleton) app.innerHTML = shell(skeleton());
   let body;
   try { body = await PAGE[S.page](); } catch (e) { body = emptyState("alert", "This page couldn't load", e.message, `<button class="btn" onclick="A.reload()">Try again</button>`); }
+  if (seq !== S.seq) return;
   if (!S.auth) { S.loading = false; return; }
   app.innerHTML = shell(S.flash + body);
   S.loading = false;  // flash (e.g. a one-time key) stays until dismissed

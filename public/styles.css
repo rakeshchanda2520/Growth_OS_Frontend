@@ -335,7 +335,7 @@ td select.input { width: auto; min-height: 30px; padding: 4px 26px 4px 8px; font
 .login-art ul { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 10px; color: oklch(0.9 0.015 235); position: relative; z-index: 1; }
 .login-art li { display: flex; gap: 10px; align-items: center; }
 .login-art li svg { color: oklch(0.75 0.1 220); }
-.login-form { display: grid; place-items: center; padding: 40px 24px; background: var(--surface); }
+.login-form { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 40px 24px; background: var(--surface); }
 .login-form form { width: 100%; }
 .login-form h2 { font-size: 20px; letter-spacing: -0.015em; }
 .login-form .lead { color: var(--ink-3); margin: 4px 0 22px; }
